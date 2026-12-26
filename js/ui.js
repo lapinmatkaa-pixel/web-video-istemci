@@ -125,6 +125,10 @@ export function renderQueue(onPlayAt, onRemove) {
   if (deleteBtn) deleteBtn.disabled = playlists.length <= 1;
   if (playAllBtn) playAllBtn.disabled = items.length === 0;
 
+  const heroEl = document.getElementById('playlistHero');
+  if (heroEl) heroEl.hidden = items.length === 0;
+  const tabCountEl = document.getElementById('tabQueueCount');
+  if (tabCountEl) tabCountEl.textContent = items.length;
   document.getElementById('queueCount').textContent = items.length;
   document.getElementById('prevBtn').disabled = QueueStore.currentIndex <= 0;
   document.getElementById('nextBtn').disabled = QueueStore.currentIndex + 1 >= items.length;

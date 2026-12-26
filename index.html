@@ -10,9 +10,10 @@
 
   <div class="topbar">
     <h1>Modüler Video İstemcisi</h1>
-    <button id="themeBtn" class="secondary">☀ Açık Tema</button>
+    <button id="themeBtn" class="secondary icon-btn">☀</button>
   </div>
 
+  <!-- Kompakt Üst Kontrol Çubuğu -->
   <div class="controls">
     <div class="input-wrap">
       <input id="urlInput" type="text" placeholder="YouTube URL, Playlist veya Video ID..." />
@@ -20,20 +21,6 @@
     </div>
     <button id="playBtn">Oynat</button>
     <button id="addQueueBtn" class="queue-btn">+ Kuyruğa</button>
-    <button id="toggleBulkBtn" class="secondary">📋 Toplu Ekle</button>
-  </div>
-
-  <!-- Toplu Yapıştırma Paneli -->
-  <div id="bulkPanel" class="panel bulk-panel" hidden>
-    <div class="panel-header">
-      <h3>Toplu Video Ekle</h3>
-      <button id="closeBulkBtn" class="secondary icon-btn">✕</button>
-    </div>
-    <textarea id="bulkInput" rows="5" placeholder="YouTube linklerini veya Video ID'lerini alt alta (veya karışık metin halinde) buraya yapıştırın..."></textarea>
-    <div class="bulk-actions">
-      <span class="empty-msg">Tekrar eden videolar otomatik atlanır.</span>
-      <button id="bulkAddBtn" class="queue-btn">Listeye Aktar</button>
-    </div>
   </div>
 
   <div id="player-container">
@@ -41,65 +28,95 @@
   </div>
 
   <div class="player-bar">
-    <div id="status">Durum: Hazır</div>
-    <div class="nav-btns">
+    <div id="status" class="status-single-line">Durum: Hazır</div>
+    <div class="nav-btns equal-btns">
       <button id="prevBtn" class="secondary">← Önceki</button>
       <button id="nextBtn" class="secondary">Sonraki →</button>
       <button id="closePlayerBtn" class="secondary" disabled>■ Kapat</button>
     </div>
   </div>
 
-  <!-- YouTube Tarzı Oynatma Listesi Paneli -->
-  <div class="panel playlist-panel">
-    <div class="playlist-switcher">
-      <select id="playlistSelect" aria-label="Oynatma listesi seç"></select>
-      <div class="playlist-actions">
-        <button id="newPlaylistBtn" class="secondary icon-btn" title="Yeni liste oluştur">+ Yeni</button>
-        <button id="deletePlaylistBtn" class="secondary icon-btn danger-text" title="Aktif listeyi sil">🗑</button>
-      </div>
-    </div>
-
-    <div id="playlistHero" class="playlist-hero">
-      <div class="hero-bg" id="heroBg"></div>
-      <div class="hero-content">
-        <div class="hero-cover-wrap">
-          <img id="heroCover" class="hero-cover" src="" alt="" hidden />
-          <div id="heroCoverPlaceholder" class="hero-cover-placeholder">▶</div>
-        </div>
-        <h2 id="queueTitleText" class="hero-title">Oynatma Kuyruğu</h2>
-        <div class="hero-meta">
-          <span>Oynatma listesi</span> • <span id="queueCount">0</span> video
-        </div>
-        <p id="queueDescText" class="hero-desc" hidden></p>
-        <div class="hero-actions">
-          <button id="playAllBtn" class="play-all-btn" disabled>▶ Tümünü oynat</button>
-          <button id="editQueueTitleBtn" class="circle-btn" title="Başlık / açıklama düzenle">✎</button>
-          <button id="clearQueueBtn" class="circle-btn" title="Liste içeriğini temizle">🧹</button>
-        </div>
-      </div>
-    </div>
-
-    <ul id="queueList" class="video-list"></ul>
+  <!-- Sekmeli Görünüm (Tabs) -->
+  <div class="tabs-bar" role="tablist">
+    <button class="tab-btn active" data-tab="queueTab" role="tab">Kuyruk (<span id="tabQueueCount">0</span>)</button>
+    <button class="tab-btn" data-tab="historyTab" role="tab">Geçmiş</button>
+    <button class="tab-btn" data-tab="backupTab" role="tab">Yedek</button>
   </div>
 
-  <div class="panel">
-    <div class="panel-header">
-      <h3>İzleme Geçmişi</h3>
-      <button id="clearHistoryBtn" class="secondary">Temizle</button>
+  <!-- SEKME 1: Oynatma Kuyruğu -->
+  <div id="queueTab" class="tab-panel active">
+    <div class="panel playlist-panel">
+      <div class="playlist-switcher">
+        <select id="playlistSelect" aria-label="Oynatma listesi seç"></select>
+        <div class="playlist-actions">
+          <button id="newPlaylistBtn" class="secondary icon-btn" title="Yeni liste oluştur">+ Yeni</button>
+          <button id="toggleBulkBtn" class="secondary icon-btn" title="Toplu video ekle">📋</button>
+          <button id="deletePlaylistBtn" class="secondary icon-btn danger-text" title="Aktif listeyi sil">🗑</button>
+        </div>
+      </div>
+
+      <!-- Toplu Yapıştırma Paneli -->
+      <div id="bulkPanel" class="bulk-panel-inner" hidden>
+        <div class="panel-header">
+          <h3>Toplu Video / Playlist Ekle</h3>
+          <button id="closeBulkBtn" class="secondary icon-btn">✕</button>
+        </div>
+        <textarea id="bulkInput" rows="4" placeholder="YouTube linklerini veya Video ID'lerini alt alta yapıştırın..."></textarea>
+        <div class="bulk-actions">
+          <span class="empty-msg">Tekrarlar otomatik atlanır.</span>
+          <button id="bulkAddBtn" class="queue-btn">Listeye Aktar</button>
+        </div>
+      </div>
+
+      <!-- Akıllı Hero Alanı (Liste boşken gizlenir) -->
+      <div id="playlistHero" class="playlist-hero" hidden>
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-content">
+          <div class="hero-cover-wrap">
+            <img id="heroCover" class="hero-cover" src="" alt="" hidden />
+            <div id="heroCoverPlaceholder" class="hero-cover-placeholder">▶</div>
+          </div>
+          <h2 id="queueTitleText" class="hero-title">Oynatma Kuyruğu</h2>
+          <div class="hero-meta">
+            <span>Oynatma listesi</span> • <span id="queueCount">0</span> video
+          </div>
+          <p id="queueDescText" class="hero-desc" hidden></p>
+          <div class="hero-actions">
+            <button id="playAllBtn" class="play-all-btn" disabled>▶ Tümünü oynat</button>
+            <button id="editQueueTitleBtn" class="circle-btn" title="Başlık düzenle">✎</button>
+            <button id="clearQueueBtn" class="circle-btn" title="Liste içeriğini temizle">🧹</button>
+          </div>
+        </div>
+      </div>
+
+      <ul id="queueList" class="video-list"></ul>
     </div>
-    <ul id="historyList" class="video-list"></ul>
   </div>
 
-  <div class="panel">
-    <div class="panel-header">
-      <h3>Veri Yedekleme (JSON)</h3>
-      <div class="backup-actions">
-        <button id="exportBtn" class="secondary">⬇ Dışa Aktar</button>
-        <button id="importBtn" class="secondary">⬆ İçe Aktar</button>
-        <input id="importFile" type="file" accept="application/json,.json" hidden />
+  <!-- SEKME 2: İzleme Geçmişi -->
+  <div id="historyTab" class="tab-panel" hidden>
+    <div class="panel">
+      <div class="panel-header">
+        <h3>İzleme Geçmişi</h3>
+        <button id="clearHistoryBtn" class="secondary">Temizle</button>
       </div>
+      <ul id="historyList" class="video-list"></ul>
     </div>
-    <div class="empty-msg">Tüm oynatma listeleriniz ve izleme geçmişiniz tek dosya olarak yedeklenir.</div>
+  </div>
+
+  <!-- SEKME 3: Veri Yedekleme -->
+  <div id="backupTab" class="tab-panel" hidden>
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Veri Yedekleme (JSON)</h3>
+        <div class="backup-actions">
+          <button id="exportBtn" class="secondary">⬇ Dışa Aktar</button>
+          <button id="importBtn" class="secondary">⬆ İçe Aktar</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+      <div class="empty-msg">Tüm oynatma listeleriniz ve izleme geçmişiniz tek dosya olarak yedeklenir.</div>
+    </div>
   </div>
 
   <script type="module" src="./js/app.js"></script>

@@ -248,3 +248,16 @@ bulkAddBtn.addEventListener('click', async () => {
 
 ThemeManager.init();
 refreshUI();
+
+// Sekme (Tab) Geçiş Kontrolleri
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const targetId = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => {
+      p.hidden = p.id !== targetId;
+      p.classList.toggle('active', p.id === targetId);
+    });
+    btn.classList.add('active');
+  });
+});

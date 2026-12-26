@@ -314,3 +314,57 @@ body.light .playlist-hero {
   flex-wrap: wrap;
 }
 #toggleBulkBtn { flex: 1 1 100%; }
+
+/* Kompakt Sekmeli Görünüm & Mobil Düzen */
+.status-single-line {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.equal-btns { width: 100%; }
+.equal-btns button { flex: 1; padding: 9px 10px; font-size: 0.88rem; }
+
+.tabs-bar {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+  margin-bottom: 10px;
+  background: var(--panel);
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+}
+.tab-btn {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 8px 6px;
+  border-radius: 7px;
+}
+.tab-btn.active {
+  background: var(--item-bg);
+  color: var(--text);
+}
+.tab-panel .panel { margin-top: 0; }
+
+.bulk-panel-inner {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--panel-border);
+  border-bottom: 1px solid var(--panel-border);
+  background: var(--item-bg);
+}
+.bulk-panel-inner textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  margin-bottom: 8px;
+}
