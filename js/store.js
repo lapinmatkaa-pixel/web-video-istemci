@@ -15,6 +15,7 @@ export const HistoryStore = {
       playlistId: item.playlistId || null,
       title: item.title,
       author: item.author || '',
+      thumbnail: item.thumbnail || '',
       watchedAt: new Date().toLocaleString('tr-TR')
     });
     this.setAll(list.slice(0, 50));
@@ -26,7 +27,18 @@ export const HistoryStore = {
 
 export const QueueStore = {
   key: 'mv_client_queue',
+  titleKey: 'mv_client_queue_title',
+  defaultTitle: 'Oynatma Kuyruğu',
   currentIndex: -1,
+
+  getTitle() {
+    return localStorage.getItem(this.titleKey) || this.defaultTitle;
+  },
+  setTitle(newTitle) {
+    const clean = (newTitle || '').trim() || this.defaultTitle;
+    localStorage.setItem(this.titleKey, clean);
+    return clean;
+  },
   getAll() {
     try { return JSON.parse(localStorage.getItem(this.key)) || []; }
     catch (_) { return []; }
@@ -41,6 +53,7 @@ export const QueueStore = {
       playlistId: payload.playlistId || null,
       title: payload.title,
       author: payload.author || '',
+      thumbnail: payload.thumbnail || '',
       rawTarget: payload.playlistId ? `https://www.youtube.com/playlist?list=${payload.playlistId}` : payload.videoId
     });
     this.save(list);
@@ -60,7 +73,8 @@ export const QueueStore = {
 export const BackupManager = {
   exportJSON() {
     const data = {
-      version: 1,
+      version: 2,
+      queueTitle: QueueStore.getTitle(),
       exportedAt: new Date().toISOString(),
       queue: QueueStore.getAll(),
       history: HistoryStore.getAll()
@@ -68,8 +82,9 @@ export const BackupManager = {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    const safeName = QueueStore.getTitle().toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-').replace(/^-|-$/g, '') || 'video-istemci';
     a.href = url;
-    a.download = `video-istemci-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   },
@@ -81,6 +96,9 @@ export const BackupManager = {
         const parsed = JSON.parse(e.target.result);
         if (!Array.isArray(parsed.queue) && !Array.isArray(parsed.history)) {
           throw new Error('Geçersiz yedek formatı.');
+        }
+        if (typeof parsed.queueTitle === 'string') {
+          QueueStore.setTitle(parsed.queueTitle);
         }
         if (Array.isArray(parsed.queue)) {
           QueueStore.currentIndex = -1;

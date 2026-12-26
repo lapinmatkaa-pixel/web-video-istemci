@@ -64,6 +64,9 @@ export function renderHistory(onPlay) {
 export function renderQueue(onPlayAt, onRemove) {
   const ul = document.getElementById('queueList');
   const items = QueueStore.getAll();
+  const titleEl = document.getElementById('queueTitleText');
+  if (titleEl) titleEl.textContent = QueueStore.getTitle();
+
   document.getElementById('queueCount').textContent = items.length;
   document.getElementById('prevBtn').disabled = QueueStore.currentIndex <= 0;
   document.getElementById('nextBtn').disabled = QueueStore.currentIndex + 1 >= items.length;

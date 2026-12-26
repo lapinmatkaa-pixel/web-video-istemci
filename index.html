@@ -37,7 +37,11 @@
 
   <div class="panel">
     <div class="panel-header">
-      <h3>Oynatma Kuyruğu (<span id="queueCount">0</span>)</h3>
+      <h3 class="queue-title-wrap">
+        <span id="queueTitleText">Oynatma Kuyruğu</span>
+        (<span id="queueCount">0</span>)
+        <button id="editQueueTitleBtn" class="secondary icon-btn" title="Liste başlığını düzenle">✎</button>
+      </h3>
       <button id="clearQueueBtn" class="secondary">Temizle</button>
     </div>
     <ul id="queueList" class="list"></ul>
@@ -60,7 +64,7 @@
         <input id="importFile" type="file" accept="application/json,.json" hidden />
       </div>
     </div>
-    <div class="empty-msg">Kuyruk ve izleme geçmişinizi cihazınıza yedekleyip geri yükleyebilirsiniz.</div>
+    <div class="empty-msg">Kuyruk başlığı, videolar ve izleme geçmişi tek dosya olarak yedeklenir.</div>
   </div>
 
   <script type="module" src="./js/app.js"></script>

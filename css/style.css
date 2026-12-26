@@ -145,3 +145,7 @@ iframe, video { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
 /* Mobil hizalama iyileştirmesi */
 .input-wrap { flex: 1 1 100%; }
 #playBtn, #addQueueBtn { flex: 1; }
+
+/* Oynatma listesi başlığı düzenleme */
+.queue-title-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.icon-btn { padding: 4px 8px; font-size: 0.85rem; line-height: 1; }

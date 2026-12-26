@@ -83,3 +83,14 @@ importFile.addEventListener('change', (e) => {
 
 ThemeManager.init();
 refreshUI();
+
+// Oynatma listesi başlığını düzenleme
+document.getElementById('editQueueTitleBtn').addEventListener('click', () => {
+  const current = QueueStore.getTitle();
+  const updated = prompt('Oynatma listesi başlığını girin:', current);
+  if (updated !== null) {
+    QueueStore.setTitle(updated);
+    refreshUI();
+    PlayerWrapper.setStatus(`Liste başlığı güncellendi → ${QueueStore.getTitle()}`);
+  }
+});
