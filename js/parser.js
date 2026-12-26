@@ -103,3 +103,29 @@ export const MediaParser = {
     throw new Error('Geçerli bir YouTube URL, Playlist veya 11 haneli Video ID bulunamadı.');
   }
 };
+
+// Metin içindeki tüm benzersiz YouTube Video ID'lerini ayıklar
+MediaParser.extractAllVideoIds = function (rawText) {
+  if (!rawText) return [];
+  const found = new Set();
+  const patterns = [
+    /(?:youtube\.com\/watch\?[^\s]*v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/g,
+    /\b([a-zA-Z0-9_-]{11})\b/g
+  ];
+
+  // Önce URL kalıplarını tara
+  let match;
+  while ((match = patterns[0].exec(rawText)) !== null) {
+    found.add(match[1]);
+  }
+
+  // Eğer hiç URL bulunmadıysa satır bazlı çıplak 11 haneli ID'leri kontrol et
+  if (found.size === 0) {
+    rawText.split(/[\s,;]+/).forEach(token => {
+      const clean = token.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) found.add(clean);
+    });
+  }
+
+  return Array.from(found);
+};

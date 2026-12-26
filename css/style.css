@@ -291,3 +291,26 @@ body.light .playlist-hero {
 }
 .video-meta { font-size: 0.76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .video-row .remove-btn { padding: 6px 8px; font-size: 0.9rem; }
+
+/* Toplu yapıştırma paneli */
+.bulk-panel { margin-top: 8px; margin-bottom: 12px; }
+.bulk-panel textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  margin-bottom: 10px;
+}
+.bulk-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#toggleBulkBtn { flex: 1 1 100%; }

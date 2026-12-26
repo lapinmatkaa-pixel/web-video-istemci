@@ -130,3 +130,84 @@ document.getElementById('playAllBtn').addEventListener('click', () => {
   refreshUI();
   interceptor.play(list[0].rawTarget, true);
 });
+
+// Toplu Yapıştırma (Bulk Paste) Kontrolleri
+const bulkPanel = document.getElementById('bulkPanel');
+const bulkInput = document.getElementById('bulkInput');
+const toggleBulkBtn = document.getElementById('toggleBulkBtn');
+const closeBulkBtn = document.getElementById('closeBulkBtn');
+const bulkAddBtn = document.getElementById('bulkAddBtn');
+
+toggleBulkBtn.addEventListener('click', () => {
+  bulkPanel.hidden = !bulkPanel.hidden;
+  if (!bulkPanel.hidden) bulkInput.focus();
+});
+
+closeBulkBtn.addEventListener('click', () => {
+  bulkPanel.hidden = true;
+});
+
+bulkAddBtn.addEventListener('click', async () => {
+  const { MediaParser } = await import('./parser.js');
+  const ids = MediaParser.extractAllVideoIds(bulkInput.value);
+  if (!ids.length) {
+    PlayerWrapper.setStatus('Metin içinde geçerli bir YouTube URL veya Video ID bulunamadı.');
+    return;
+  }
+
+  const currentList = [...QueueStore.getAll()];
+  const existingIds = new Set(currentList.map(x => x.videoId).filter(Boolean));
+  const newIds = ids.filter(id => !existingIds.has(id));
+
+  if (!newIds.length) {
+    PlayerWrapper.setStatus('Bu videoların tamamı zaten aktif listede mevcut.');
+    return;
+  }
+
+  // 1. Önce kapak görseli ve ID ile anında listeye ekle
+  newIds.forEach(videoId => {
+    currentList.push({
+      videoId,
+      playlistId: null,
+      title: `Video (${videoId})`,
+      author: 'Yükleniyor...',
+      thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+      rawTarget: videoId
+    });
+  });
+
+  QueueStore.save(currentList);
+  bulkInput.value = '';
+  bulkPanel.hidden = true;
+  refreshUI();
+  PlayerWrapper.setStatus(`${newIds.length} video eklendi. Başlıklar çekiliyor...`);
+
+  // 2. Arka planda küçük gruplar halinde (3'er 3'er) oEmbed başlıklarını çöz
+  let done = 0;
+  const batchSize = 3;
+  for (let i = 0; i < newIds.length; i += batchSize) {
+    const batch = newIds.slice(i, i + batchSize);
+    await Promise.all(batch.map(async (videoId) => {
+      try {
+        const meta = await MediaParser.fetchMeta(
+          videoId,
+          `https://www.youtube.com/watch?v=${videoId}`,
+          `Video (${videoId})`
+        );
+        const list = [...QueueStore.getAll()];
+        const idx = list.findIndex(x => x.videoId === videoId);
+        if (idx !== -1) {
+          list[idx].title = meta.title;
+          list[idx].author = meta.author || 'YouTube';
+          if (meta.thumbnail) list[idx].thumbnail = meta.thumbnail;
+          QueueStore.save(list);
+        }
+      } catch (_) {}
+      done++;
+      PlayerWrapper.setStatus(`Başlıklar çözülüyor: ${done} / ${newIds.length}`);
+    }));
+    refreshUI();
+  }
+
+  PlayerWrapper.setStatus(`Tamamlandı → ${newIds.length} video listeye eklendi.`);
+});
