@@ -23,6 +23,12 @@ export const ThemeManager = {
   }
 };
 
+function getThumbUrl(item) {
+  if (item.thumbnail) return item.thumbnail;
+  if (item.videoId) return `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
+  return '';
+}
+
 export function renderHistory(onPlay) {
   const ul = document.getElementById('historyList');
   const items = HistoryStore.getAll();
@@ -33,30 +39,35 @@ export function renderHistory(onPlay) {
   }
   items.forEach(item => {
     const li = document.createElement('li');
-    li.className = 'list-item';
-
-    const main = document.createElement('div');
-    main.className = 'item-main';
+    li.className = 'video-row';
     const target = item.playlistId ? `https://www.youtube.com/playlist?list=${item.playlistId}` : item.videoId;
-    main.onclick = () => onPlay(target, false);
+    li.onclick = () => onPlay(target, false);
 
-    const title = document.createElement('span');
-    title.className = 'item-title';
-    title.textContent = item.title;
-    main.appendChild(title);
-
-    if (item.author) {
-      const sub = document.createElement('span');
-      sub.className = 'item-sub';
-      sub.textContent = item.author;
-      main.appendChild(sub);
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'video-thumb-wrap';
+    const thumbUrl = getThumbUrl(item);
+    if (thumbUrl) {
+      const img = document.createElement('img');
+      img.className = 'video-thumb';
+      img.src = thumbUrl;
+      img.loading = 'lazy';
+      img.alt = '';
+      thumbWrap.appendChild(img);
     }
 
-    const time = document.createElement('small');
-    time.textContent = item.watchedAt;
+    const info = document.createElement('div');
+    info.className = 'video-info';
+    const title = document.createElement('span');
+    title.className = 'video-title';
+    title.textContent = item.title;
+    const meta = document.createElement('span');
+    meta.className = 'video-meta';
+    meta.textContent = [item.author, item.watchedAt].filter(Boolean).join(' • ');
+    info.appendChild(title);
+    info.appendChild(meta);
 
-    li.appendChild(main);
-    li.appendChild(time);
+    li.appendChild(thumbWrap);
+    li.appendChild(info);
     ul.appendChild(li);
   });
 }
@@ -65,12 +76,40 @@ export function renderQueue(onPlayAt, onRemove) {
   const ul = document.getElementById('queueList');
   const selectEl = document.getElementById('playlistSelect');
   const deleteBtn = document.getElementById('deletePlaylistBtn');
+  const playAllBtn = document.getElementById('playAllBtn');
+  const heroBg = document.getElementById('heroBg');
+  const heroCover = document.getElementById('heroCover');
+  const heroPlaceholder = document.getElementById('heroCoverPlaceholder');
+  const descEl = document.getElementById('queueDescText');
+
   const playlists = QueueStore.getPlaylists();
-  const activeId = QueueStore.getActiveId();
-  const items = QueueStore.getAll();
+  const activePl = QueueStore.getActivePlaylist();
+  const items = activePl.items || [];
 
   const titleEl = document.getElementById('queueTitleText');
-  if (titleEl) titleEl.textContent = QueueStore.getTitle();
+  if (titleEl) titleEl.textContent = activePl.title;
+
+  if (descEl) {
+    if (activePl.description) {
+      descEl.textContent = activePl.description;
+      descEl.hidden = false;
+    } else {
+      descEl.hidden = true;
+    }
+  }
+
+  // Hero kapak görseli (listenin ilk videosunun kapak resmi)
+  const firstThumb = items.length ? getThumbUrl(items[0]) : '';
+  if (firstThumb) {
+    heroBg.style.backgroundImage = `url('${firstThumb}')`;
+    heroCover.src = firstThumb;
+    heroCover.hidden = false;
+    heroPlaceholder.hidden = true;
+  } else {
+    heroBg.style.backgroundImage = 'none';
+    heroCover.hidden = true;
+    heroPlaceholder.hidden = false;
+  }
 
   if (selectEl) {
     selectEl.innerHTML = '';
@@ -78,12 +117,13 @@ export function renderQueue(onPlayAt, onRemove) {
       const opt = document.createElement('option');
       opt.value = pl.id;
       opt.textContent = `${pl.title} (${(pl.items || []).length})`;
-      if (pl.id === activeId) opt.selected = true;
+      if (pl.id === activePl.id) opt.selected = true;
       selectEl.appendChild(opt);
     });
   }
 
   if (deleteBtn) deleteBtn.disabled = playlists.length <= 1;
+  if (playAllBtn) playAllBtn.disabled = items.length === 0;
 
   document.getElementById('queueCount').textContent = items.length;
   document.getElementById('prevBtn').disabled = QueueStore.currentIndex <= 0;
@@ -94,32 +134,50 @@ export function renderQueue(onPlayAt, onRemove) {
     ul.innerHTML = '<li class="empty-msg">Bu liste boş. URL girip "+ Kuyruğa" butonuna basın.</li>';
     return;
   }
+
   items.forEach((item, idx) => {
     const li = document.createElement('li');
-    li.className = 'list-item' + (idx === QueueStore.currentIndex ? ' active' : '');
+    li.className = 'video-row' + (idx === QueueStore.currentIndex ? ' active' : '');
 
-    const main = document.createElement('div');
-    main.className = 'item-main';
-    main.onclick = () => onPlayAt(idx);
-
-    const title = document.createElement('span');
-    title.className = 'item-title';
-    title.textContent = `${idx + 1}. ${item.title}`;
-    main.appendChild(title);
-
-    if (item.author) {
-      const sub = document.createElement('span');
-      sub.className = 'item-sub';
-      sub.textContent = item.author;
-      main.appendChild(sub);
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'video-thumb-wrap';
+    thumbWrap.onclick = () => onPlayAt(idx);
+    const thumbUrl = getThumbUrl(item);
+    if (thumbUrl) {
+      const img = document.createElement('img');
+      img.className = 'video-thumb';
+      img.src = thumbUrl;
+      img.loading = 'lazy';
+      img.alt = '';
+      thumbWrap.appendChild(img);
     }
+    const badge = document.createElement('span');
+    badge.className = 'video-index-badge';
+    badge.textContent = `#${idx + 1}`;
+    thumbWrap.appendChild(badge);
+
+    const info = document.createElement('div');
+    info.className = 'video-info';
+    info.onclick = () => onPlayAt(idx);
+    const title = document.createElement('span');
+    title.className = 'video-title';
+    title.textContent = item.title;
+    const meta = document.createElement('span');
+    meta.className = 'video-meta';
+    meta.textContent = item.author || 'YouTube';
+    info.appendChild(title);
+    info.appendChild(meta);
 
     const del = document.createElement('button');
     del.className = 'remove-btn';
     del.textContent = '✕';
-    del.onclick = () => onRemove(idx);
+    del.onclick = (e) => {
+      e.stopPropagation();
+      onRemove(idx);
+    };
 
-    li.appendChild(main);
+    li.appendChild(thumbWrap);
+    li.appendChild(info);
     li.appendChild(del);
     ul.appendChild(li);
   });

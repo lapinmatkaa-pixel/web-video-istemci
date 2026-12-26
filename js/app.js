@@ -121,3 +121,12 @@ importFile.addEventListener('change', (e) => {
 
 ThemeManager.init();
 refreshUI();
+
+// "Tümünü oynat" butonu (listenin ilk videosundan başlatır)
+document.getElementById('playAllBtn').addEventListener('click', () => {
+  const list = QueueStore.getAll();
+  if (!list.length) return;
+  QueueStore.currentIndex = 0;
+  refreshUI();
+  interceptor.play(list[0].rawTarget, true);
+});
