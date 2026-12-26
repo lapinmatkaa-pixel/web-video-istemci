@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modüler Video İstemcisi</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>Modüler Video İstemcisi</h1>
+    <button id="themeBtn" class="secondary">☀ Açık Tema</button>
+  </div>
+
+  <div class="controls">
+    <div class="input-wrap">
+      <input id="urlInput" type="text" placeholder="YouTube URL, Playlist veya Video ID..." />
+      <button id="clearInputBtn" class="clear-input-btn" title="Temizle">✕</button>
+    </div>
+    <button id="playBtn">Oynat</button>
+    <button id="addQueueBtn" class="queue-btn">+ Kuyruğa</button>
+  </div>
+
+  <div id="player-container">
+    <span>Bir video URL'si veya ID'si girin</span>
+  </div>
+
+  <div class="player-bar">
+    <div id="status">Durum: Hazır</div>
+    <div class="nav-btns">
+      <button id="prevBtn" class="secondary">← Önceki</button>
+      <button id="nextBtn" class="secondary">Sonraki →</button>
+      <button id="closePlayerBtn" class="secondary" disabled>■ Kapat</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h3>Oynatma Kuyruğu (<span id="queueCount">0</span>)</h3>
+      <button id="clearQueueBtn" class="secondary">Temizle</button>
+    </div>
+    <ul id="queueList" class="list"></ul>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h3>İzleme Geçmişi</h3>
+      <button id="clearHistoryBtn" class="secondary">Temizle</button>
+    </div>
+    <ul id="historyList" class="list"></ul>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h3>Veri Yedekleme (JSON)</h3>
+      <div class="backup-actions">
+        <button id="exportBtn" class="secondary">⬇ Dışa Aktar</button>
+        <button id="importBtn" class="secondary">⬆ İçe Aktar</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+    <div class="empty-msg">Kuyruk ve izleme geçmişinizi cihazınıza yedekleyip geri yükleyebilirsiniz.</div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
