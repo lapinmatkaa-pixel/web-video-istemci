@@ -141,3 +141,7 @@ iframe, video { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
 .list-item small { color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
 .remove-btn { background: transparent; color: #ef5350; padding: 4px 8px; font-size: 0.85rem; }
 .empty-msg { color: var(--muted); font-size: 0.85rem; }
+
+/* Mobil hizalama iyileştirmesi */
+.input-wrap { flex: 1 1 100%; }
+#playBtn, #addQueueBtn { flex: 1; }
