@@ -54,6 +54,44 @@ document.getElementById('nextBtn').addEventListener('click', () => {
 });
 document.getElementById('closePlayerBtn').addEventListener('click', () => PlayerWrapper.closePlayer());
 
+// Çoklu oynatma listesi yönetimi
+document.getElementById('playlistSelect').addEventListener('change', (e) => {
+  QueueStore.setActivePlaylist(e.target.value);
+  refreshUI();
+  PlayerWrapper.setStatus(`Aktif liste → ${QueueStore.getTitle()}`);
+});
+
+document.getElementById('newPlaylistBtn').addEventListener('click', () => {
+  const name = prompt('Yeni oynatma listesi adı:', 'Yeni Liste');
+  if (name && name.trim()) {
+    const created = QueueStore.createPlaylist(name);
+    if (created) {
+      refreshUI();
+      PlayerWrapper.setStatus(`Yeni liste oluşturuldu → ${created.title}`);
+    }
+  }
+});
+
+document.getElementById('editQueueTitleBtn').addEventListener('click', () => {
+  const current = QueueStore.getTitle();
+  const updated = prompt('Oynatma listesi başlığını girin:', current);
+  if (updated !== null) {
+    QueueStore.setTitle(updated);
+    refreshUI();
+    PlayerWrapper.setStatus(`Liste başlığı güncellendi → ${QueueStore.getTitle()}`);
+  }
+});
+
+document.getElementById('deletePlaylistBtn').addEventListener('click', () => {
+  const title = QueueStore.getTitle();
+  if (confirm(`"${title}" listesini silmek istediğinize emin misiniz?`)) {
+    if (QueueStore.deleteActivePlaylist()) {
+      refreshUI();
+      PlayerWrapper.setStatus(`Liste silindi. Aktif → ${QueueStore.getTitle()}`);
+    }
+  }
+});
+
 document.getElementById('clearQueueBtn').addEventListener('click', () => {
   QueueStore.clear();
   refreshUI();
@@ -65,7 +103,7 @@ document.getElementById('clearHistoryBtn').addEventListener('click', () => {
 
 document.getElementById('exportBtn').addEventListener('click', () => {
   BackupManager.exportJSON();
-  PlayerWrapper.setStatus('Yedek JSON olarak dışa aktarıldı.');
+  PlayerWrapper.setStatus('Tüm listeler ve geçmiş JSON olarak dışa aktarıldı.');
 });
 const importFile = document.getElementById('importFile');
 document.getElementById('importBtn').addEventListener('click', () => importFile.click());
@@ -83,14 +121,3 @@ importFile.addEventListener('change', (e) => {
 
 ThemeManager.init();
 refreshUI();
-
-// Oynatma listesi başlığını düzenleme
-document.getElementById('editQueueTitleBtn').addEventListener('click', () => {
-  const current = QueueStore.getTitle();
-  const updated = prompt('Oynatma listesi başlığını girin:', current);
-  if (updated !== null) {
-    QueueStore.setTitle(updated);
-    refreshUI();
-    PlayerWrapper.setStatus(`Liste başlığı güncellendi → ${QueueStore.getTitle()}`);
-  }
-});

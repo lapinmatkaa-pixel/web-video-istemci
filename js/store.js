@@ -1,3 +1,10 @@
+const LEGACY_QUEUE_KEY = 'mv_client_queue';
+const LEGACY_TITLE_KEY = 'mv_client_queue_title';
+
+function makeId() {
+  return 'pl_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
+
 export const HistoryStore = {
   key: 'mv_client_history',
   getAll() {
@@ -26,28 +33,116 @@ export const HistoryStore = {
 };
 
 export const QueueStore = {
-  key: 'mv_client_queue',
-  titleKey: 'mv_client_queue_title',
+  playlistsKey: 'mv_client_playlists',
+  activeIdKey: 'mv_client_active_playlist_id',
   defaultTitle: 'Oynatma Kuyruğu',
   currentIndex: -1,
 
-  getTitle() {
-    return localStorage.getItem(this.titleKey) || this.defaultTitle;
+  _loadPlaylists() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.playlistsKey));
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (_) {}
+
+    // Eski tekli kuyruk verisini otomatik taşı
+    let legacyItems = [];
+    try { legacyItems = JSON.parse(localStorage.getItem(LEGACY_QUEUE_KEY)) || []; }
+    catch (_) {}
+    const legacyTitle = localStorage.getItem(LEGACY_TITLE_KEY) || this.defaultTitle;
+
+    const initial = [{ id: 'pl_default', title: legacyTitle, items: legacyItems }];
+    this._savePlaylists(initial);
+    localStorage.setItem(this.activeIdKey, 'pl_default');
+    return initial;
   },
+
+  _savePlaylists(playlists) {
+    localStorage.setItem(this.playlistsKey, JSON.stringify(playlists));
+  },
+
+  getPlaylists() {
+    return this._loadPlaylists();
+  },
+
+  getActiveId() {
+    const playlists = this._loadPlaylists();
+    const savedId = localStorage.getItem(this.activeIdKey);
+    const exists = playlists.some(p => p.id === savedId);
+    if (exists) return savedId;
+    const fallback = playlists[0].id;
+    localStorage.setItem(this.activeIdKey, fallback);
+    return fallback;
+  },
+
+  getActivePlaylist() {
+    const playlists = this._loadPlaylists();
+    const activeId = this.getActiveId();
+    return playlists.find(p => p.id === activeId) || playlists[0];
+  },
+
+  setActivePlaylist(id) {
+    const playlists = this._loadPlaylists();
+    if (!playlists.some(p => p.id === id)) return false;
+    localStorage.setItem(this.activeIdKey, id);
+    this.currentIndex = -1;
+    return true;
+  },
+
+  createPlaylist(title) {
+    const clean = (title || '').trim();
+    if (!clean) return null;
+    const playlists = this._loadPlaylists();
+    const newPl = { id: makeId(), title: clean, items: [] };
+    playlists.push(newPl);
+    this._savePlaylists(playlists);
+    localStorage.setItem(this.activeIdKey, newPl.id);
+    this.currentIndex = -1;
+    return newPl;
+  },
+
+  deleteActivePlaylist() {
+    const playlists = this._loadPlaylists();
+    if (playlists.length <= 1) return false;
+    const activeId = this.getActiveId();
+    const remaining = playlists.filter(p => p.id !== activeId);
+    this._savePlaylists(remaining);
+    localStorage.setItem(this.activeIdKey, remaining[0].id);
+    this.currentIndex = -1;
+    return true;
+  },
+
+  getTitle() {
+    return this.getActivePlaylist().title;
+  },
+
   setTitle(newTitle) {
     const clean = (newTitle || '').trim() || this.defaultTitle;
-    localStorage.setItem(this.titleKey, clean);
+    const playlists = this._loadPlaylists();
+    const activeId = this.getActiveId();
+    const target = playlists.find(p => p.id === activeId);
+    if (target) {
+      target.title = clean;
+      this._savePlaylists(playlists);
+    }
     return clean;
   },
+
   getAll() {
-    try { return JSON.parse(localStorage.getItem(this.key)) || []; }
-    catch (_) { return []; }
+    return this.getActivePlaylist().items || [];
   },
+
   save(list) {
-    localStorage.setItem(this.key, JSON.stringify(list));
+    const playlists = this._loadPlaylists();
+    const activeId = this.getActiveId();
+    const target = playlists.find(p => p.id === activeId);
+    if (target) {
+      target.items = list;
+      this._savePlaylists(playlists);
+    }
   },
+
   add(payload) {
-    const list = this.getAll();
+    const list = [...this.getAll()];
     list.push({
       videoId: payload.videoId || null,
       playlistId: payload.playlistId || null,
@@ -58,33 +153,42 @@ export const QueueStore = {
     });
     this.save(list);
   },
+
   remove(index) {
-    const list = this.getAll();
+    const list = [...this.getAll()];
     list.splice(index, 1);
     if (this.currentIndex >= list.length) this.currentIndex = list.length - 1;
     this.save(list);
   },
+
   clear() {
     this.currentIndex = -1;
-    localStorage.removeItem(this.key);
+    this.save([]);
+  },
+
+  replaceAllPlaylists(playlists, activeId) {
+    if (!Array.isArray(playlists) || !playlists.length) return;
+    this._savePlaylists(playlists);
+    const validId = playlists.some(p => p.id === activeId) ? activeId : playlists[0].id;
+    localStorage.setItem(this.activeIdKey, validId);
+    this.currentIndex = -1;
   }
 };
 
 export const BackupManager = {
   exportJSON() {
     const data = {
-      version: 2,
-      queueTitle: QueueStore.getTitle(),
+      version: 3,
       exportedAt: new Date().toISOString(),
-      queue: QueueStore.getAll(),
+      activePlaylistId: QueueStore.getActiveId(),
+      playlists: QueueStore.getPlaylists(),
       history: HistoryStore.getAll()
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const safeName = QueueStore.getTitle().toLowerCase().replace(/[^a-z0-9ğüşıöç]+/gi, '-').replace(/^-|-$/g, '') || 'video-istemci';
     a.href = url;
-    a.download = `${safeName}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `video-istemci-yedek-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   },
@@ -94,16 +198,17 @@ export const BackupManager = {
     reader.onload = (e) => {
       try {
         const parsed = JSON.parse(e.target.result);
-        if (!Array.isArray(parsed.queue) && !Array.isArray(parsed.history)) {
-          throw new Error('Geçersiz yedek formatı.');
-        }
-        if (typeof parsed.queueTitle === 'string') {
-          QueueStore.setTitle(parsed.queueTitle);
-        }
-        if (Array.isArray(parsed.queue)) {
+        if (Array.isArray(parsed.playlists) && parsed.playlists.length) {
+          QueueStore.replaceAllPlaylists(parsed.playlists, parsed.activePlaylistId);
+        } else if (Array.isArray(parsed.queue)) {
+          // v1 ve v2 yedeklerle geriye dönük uyumluluk
+          if (typeof parsed.queueTitle === 'string') QueueStore.setTitle(parsed.queueTitle);
           QueueStore.currentIndex = -1;
           QueueStore.save(parsed.queue);
+        } else if (!Array.isArray(parsed.history)) {
+          throw new Error('Geçersiz yedek formatı.');
         }
+
         if (Array.isArray(parsed.history)) {
           HistoryStore.setAll(parsed.history);
         }

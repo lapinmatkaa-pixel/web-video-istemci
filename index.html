@@ -40,10 +40,19 @@
       <h3 class="queue-title-wrap">
         <span id="queueTitleText">Oynatma Kuyruğu</span>
         (<span id="queueCount">0</span>)
-        <button id="editQueueTitleBtn" class="secondary icon-btn" title="Liste başlığını düzenle">✎</button>
       </h3>
-      <button id="clearQueueBtn" class="secondary">Temizle</button>
+      <button id="clearQueueBtn" class="secondary">İçeriği Temizle</button>
     </div>
+
+    <div class="playlist-switcher">
+      <select id="playlistSelect" aria-label="Oynatma listesi seç"></select>
+      <div class="playlist-actions">
+        <button id="newPlaylistBtn" class="secondary icon-btn" title="Yeni liste oluştur">+ Yeni</button>
+        <button id="editQueueTitleBtn" class="secondary icon-btn" title="Liste başlığını düzenle">✎</button>
+        <button id="deletePlaylistBtn" class="secondary icon-btn danger-text" title="Aktif listeyi sil">🗑</button>
+      </div>
+    </div>
+
     <ul id="queueList" class="list"></ul>
   </div>
 
@@ -64,7 +73,7 @@
         <input id="importFile" type="file" accept="application/json,.json" hidden />
       </div>
     </div>
-    <div class="empty-msg">Kuyruk başlığı, videolar ve izleme geçmişi tek dosya olarak yedeklenir.</div>
+    <div class="empty-msg">Tüm oynatma listeleriniz ve izleme geçmişiniz tek dosya olarak yedeklenir.</div>
   </div>
 
   <script type="module" src="./js/app.js"></script>

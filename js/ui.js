@@ -63,16 +63,35 @@ export function renderHistory(onPlay) {
 
 export function renderQueue(onPlayAt, onRemove) {
   const ul = document.getElementById('queueList');
+  const selectEl = document.getElementById('playlistSelect');
+  const deleteBtn = document.getElementById('deletePlaylistBtn');
+  const playlists = QueueStore.getPlaylists();
+  const activeId = QueueStore.getActiveId();
   const items = QueueStore.getAll();
+
   const titleEl = document.getElementById('queueTitleText');
   if (titleEl) titleEl.textContent = QueueStore.getTitle();
+
+  if (selectEl) {
+    selectEl.innerHTML = '';
+    playlists.forEach(pl => {
+      const opt = document.createElement('option');
+      opt.value = pl.id;
+      opt.textContent = `${pl.title} (${(pl.items || []).length})`;
+      if (pl.id === activeId) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  if (deleteBtn) deleteBtn.disabled = playlists.length <= 1;
 
   document.getElementById('queueCount').textContent = items.length;
   document.getElementById('prevBtn').disabled = QueueStore.currentIndex <= 0;
   document.getElementById('nextBtn').disabled = QueueStore.currentIndex + 1 >= items.length;
+
   ul.innerHTML = '';
   if (!items.length) {
-    ul.innerHTML = '<li class="empty-msg">Kuyruk boş. URL girip "+ Kuyruğa" butonuna basın.</li>';
+    ul.innerHTML = '<li class="empty-msg">Bu liste boş. URL girip "+ Kuyruğa" butonuna basın.</li>';
     return;
   }
   items.forEach((item, idx) => {
